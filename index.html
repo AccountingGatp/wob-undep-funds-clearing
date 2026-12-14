@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Undeposited Funds Clearing</title>
+<style>
+:root{--navy:#111c33;--bg:#f5f7fb;--line:#e4e9f2;--ink:#1b2540;--mute:#7b869c;--blue:#4a78ee}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+aside{width:230px;flex:none;background:var(--navy);color:#b9c3d8;padding:22px 16px}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;font-weight:700;font-size:18px;margin-bottom:34px}
+.brand i{background:var(--blue);border-radius:8px;width:36px;height:36px;display:grid;place-items:center;font-style:normal}
+.brand small{display:block;font-size:10px;color:#8e9ab5;letter-spacing:1px;font-weight:400}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:inherit;padding:10px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:#1d2a47;border-left-color:var(--blue);color:#fff}
+main{flex:1;min-width:0;padding:24px 34px}
+.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--mute);font-weight:700}
+h1{margin:4px 0;font-size:30px}h2{font-size:17px;margin:0 0 4px}
+.mute{color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px}
+.box b{display:block}
+input,select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;max-width:100%}
+input[type=file]{width:100%;margin-top:10px}
+input[type=checkbox]{width:16px;height:16px}
+label{font-size:12px;color:var(--mute);display:block}
+label input,label select{display:block;width:100%;color:var(--ink);font-size:14px;margin-top:3px}
+.stat{font-size:22px;font-weight:700}
+.scroll{overflow:auto;max-height:65vh;margin-top:12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+thead{position:sticky;top:0}th{background:#eef2fd;font-size:12px}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+td.same{background:#d9f5e3}td.diff{background:#fddede}
+th:first-child,td:first-child{text-align:left}
+.ok{color:#14804a;font-weight:600}.bad{color:#c0392b;font-weight:600}
+.copy{border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:6px;cursor:pointer;padding:3px 8px;font:inherit;font-size:12px}
+.msg{margin:8px 0 0;font-size:12px}
+section{display:none}section.on{display:block}
+@media(max-width:720px){body{display:block}aside{width:auto;padding:14px}.brand{margin-bottom:10px}nav{display:flex;gap:4px}main{padding:16px}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><i>W</i><div>World of Boxes<small>FINANCE WORKSPACE</small></div></div>
+  <nav>
+    <button class="on" data-tab="overview">Overview</button>
+    <button data-tab="daily">Daily clearing</button>
+    <button data-tab="details">Report details</button>
+  </nav>
+</aside>
+<main>
+  <div class="eyebrow">DAILY REVIEW · WORLD OF BOXES</div>
+  <h1>Undeposited funds clearing</h1>
+  <div class="mute">Upload both reports, check the totals, then record each date in QuickBooks. Files stay on this computer.</div>
+
+  <section id="overview" class="on">
+    <div class="card">
+      <h2>From QuickBooks</h2>
+      <div class="mute">Dates after the last recorded date are pending.</div>
+      <div class="grid">
+        <label>Undeposited Funds amount ($)<input id="balance" type="number" step="0.01" placeholder="0.00"></label>
+        <label>Last date recorded: Lightspeed<input id="lastLs" type="date"></label>
+        <label>Last date recorded: Cash on Hand Register<input id="lastCash" type="date"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Upload reports</h2>
+      <div class="mute">Excel (.xlsx) or CSV</div>
+      <div class="grid">
+        <div class="box"><b>Vendor Register Closure</b><span class="mute">Register totals per closure</span>
+          <input type="file" id="fReg" accept=".xlsx,.csv"><p class="msg" id="mReg">No file selected</p></div>
+        <div class="box"><b>Payments</b><span class="mute">Card payments, net amounts and fees</span>
+          <input type="file" id="fPay" accept=".xlsx,.csv"><p class="msg" id="mPay">No file selected</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Total</h2>
+      <div class="mute" id="sumNote">Upload the Payments file.</div>
+      <div class="grid">
+        <div class="box"><span class="mute">Sum of Net Amount</span><div class="stat" id="sumNet">–</div><p class="msg mute">Add in Charts of Accounts - Asset Register</p></div>
+        <div class="box"><span class="mute">Sum of Fees Amount</span><div class="stat" id="sumFees">–</div></div>
+        <div class="box"><span class="mute">Sum of Lightspeed Payments Amount</span><div class="stat" id="sumLs">–</div><p class="msg mute">Add in Cash in Hand-Register</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="newTitle">Records after the last Lightspeed date</h2>
+      <h2 style="margin-top:14px;font-size:14px">Payments <span class="mute" id="payCount"></span></h2>
+      <div class="scroll" id="payNew"></div>
+      <h2 style="margin-top:18px;font-size:14px">Register closures <span class="mute" id="regCount"></span></h2>
+      <div class="scroll" id="regNew"></div>
+    </div>
+  </section>
+
+  <section id="daily">
+    <div class="card">
+      <div class="grid">
+        <div class="box"><span class="mute">Pending LightSpeed + cash</span><div class="stat" id="pending">$0.00</div></div>
+        <div class="box"><span class="mute">Undeposited Funds in QuickBooks</span><div class="stat" id="balShow">–</div><p class="msg" id="balMsg"></p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Date by date</h2>
+      <div class="mute">Check: Payments net + fees must equal the register LightSpeed amount.</div>
+      <div id="warn" class="msg bad"></div>
+      <div class="scroll" id="dailyTable"><p class="mute">Upload the files first.</p></div>
+    </div>
+  </section>
+
+  <section id="details">
+    <div class="card"><h2>Vendor Register Closure</h2><div class="scroll" id="regTable"><p class="mute">No file yet.</p></div></div>
+    <div class="card"><h2>Payments</h2><div class="scroll" id="payTable"><p class="mute">No file yet.</p></div></div>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const data={reg:null,pay:null};
+const SKIP=/fail|declin|cancel|void|error|refus|pending|abort|expired/i;
+let dmy=false;
+const store={get(k){try{return localStorage.getItem('uf_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('uf_'+k,v)}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+
+/* ---------- file reading (no external libraries) ---------- */
+async function unzip(buf){
+  const v=new DataView(buf),u8=new Uint8Array(buf);
+  let e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('This is not a valid .xlsx file.');
+  let p=v.getUint32(e+16,true);
+  const files={};
+  for(let i=0,n=v.getUint16(e+10,true);i<n;i++){
+    const method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+    const start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);
+    files[name]={method,bytes:u8.subarray(start,start+size)};
+    p+=46+nl+xl+cl;
+  }
+  return async name=>{
+    const f=files[name];if(!f)return null;
+    const text=f.method===0?new Blob([f.bytes]):await new Response(new Blob([f.bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    return new DOMParser().parseFromString(await text.text(),'application/xml');
+  };
+}
+const tags=(el,t)=>[...el.getElementsByTagNameNS('*',t)];
+async function readXlsx(buf){
+  const get=await unzip(buf);
+  const wb=await get('xl/workbook.xml'),rels=await get('xl/_rels/workbook.xml.rels');
+  const sheet=tags(wb,'sheet')[0];
+  const rid=sheet.getAttribute('r:id');
+  let target=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===rid).getAttribute('Target');
+  target=target.startsWith('/')?target.slice(1):'xl/'+target;
+  const sst=await get('xl/sharedStrings.xml');
+  const textOf=el=>tags(el,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const strings=sst?tags(sst,'si').map(textOf):[];
+  return tags(await get(target),'row').map(row=>{
+    const out=[];let next=0;
+    for(const c of tags(row,'c')){
+      const ref=c.getAttribute('r');
+      let i=next;
+      if(ref){i=0;for(const ch of ref.match(/[A-Z]+/)[0])i=i*26+ch.charCodeAt(0)-64;i--}
+      next=i+1;
+      const type=c.getAttribute('t'),val=tags(c,'v')[0]?.textContent;
+      out[i]=type==='s'?strings[+val]:type==='inlineStr'?textOf(c):type==='str'||type==='d'?val:val===undefined?'':Number(val);
+    }
+    return Array.from(out,x=>x??'');
+  });
+}
+function readCsv(text){
+  const rows=[[]];let cell='',q=false;
+  text=text.replace(/^\uFEFF/,'');
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;
+    else if(c===','){rows.at(-1).push(cell);cell=''}
+    else if(c==='\n'){rows.at(-1).push(cell);cell='';rows.push([])}
+    else if(c!=='\r')cell+=c;
+  }
+  rows.at(-1).push(cell);
+  return rows;
+}
+function toTable(rows,must){
+  const h=rows.findIndex(r=>must.every(m=>r.some(c=>norm(c).startsWith(m))));
+  if(h<0)throw new Error('Could not find these headings: '+must.join(', '));
+  let head=rows[h].map(c=>String(c??'').trim()),start=h+1;
+  // some exports have a second heading row, e.g. Amount / Posted
+  const sub=rows[start]||[];
+  if(sub.filter(c=>/^(amount|posted|expected|counted|actual|difference)$/i.test(String(c).trim())).length>1){
+    let last='';
+    head=Array.from({length:Math.max(head.length,sub.length)},(_,i)=>{if(head[i])last=head[i];return (last+' '+(sub[i]||'')).trim()});
+    start++;
+  }
+  return {head,top:rows.slice(h,start),rows:rows.slice(start).filter(r=>r.some(c=>String(c).trim()!==''))};
+}
+
+/* ---------- values ---------- */
+function cents(x){
+  if(typeof x==='number')return Math.round(x*100);
+  let s=String(x??'').trim();
+  const neg=/^\(.*\)$/.test(s)||s.includes('-');
+  const n=parseFloat(s.replace(/[^0-9.]/g,''));
+  return isNaN(n)?0:Math.round(n*100)*(neg?-1:1);
+}
+const money=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const iso=(y,m,d)=>m>=1&&m<=12&&d>=1&&d<=31?`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`:null;
+function day(x){
+  if(typeof x==='number')return x>20000&&x<80000?new Date(Math.round((Math.floor(x)-25569)*864e5)).toISOString().slice(0,10):null;
+  const s=String(x??'').trim();let m;
+  if(m=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/))return iso(+m[1],+m[2],+m[3]);
+  if(m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/)){
+    let a=+m[1],b=+m[2];const y=+m[3]<100?2000+ +m[3]:+m[3];
+    return a>12||(b<=12&&dmy)?iso(y,b,a):iso(y,a,b);
+  }
+  if(/[a-z]{3}/i.test(s)){
+    const d=new Date(s.replace(/(\d)(st|nd|rd|th)/i,'$1').replace(/\s+at\s+/i,' '));
+    if(!isNaN(d))return iso(d.getFullYear(),d.getMonth()+1,d.getDate());
+  }
+  return null;
+}
+const nice=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const cols=(t,name)=>t.head.map((h,i)=>norm(h).startsWith(name)?i:-1).filter(i=>i>=0);
+
+/* ---------- calculations ---------- */
+const PAIRS=[['LightSpeed','lightspeed'],['Cash','cash'],['Gift Card','gift card'],['Store Credit','store credit'],['Shopify','shopify']];
+function compute(){
+  const days={},warn=[];
+  // read the date order from the files: a first number above 12 can only be a day
+  dmy=[data.reg,data.pay].some(t=>t&&t.rows.some(r=>r.some(v=>+(String(v).match(/^\s*(\d{1,2})[-/.]\d{1,2}[-/.]\d{2,4}/)?.[1])>12)));
+  const get=d=>days[d]??=({reg:null,pay:null});
+  if(data.reg){
+    const t=data.reg,dc=cols(t,'closed')[0];let skipped=0;
+    for(const r of t.rows){
+      const d=day(r[dc]);if(!d){skipped++;continue}
+      const o=get(d);o.reg??=Object.fromEntries(PAIRS.map(p=>[p[0],[0,0]]));
+      for(const [label,key] of PAIRS)cols(t,key).slice(0,2).forEach((c,i)=>o.reg[label][i]+=cents(r[c]));
+    }
+    if(skipped)warn.push(`${skipped} register row(s) without a date were skipped (totals or open registers).`);
+  }
+  if(data.pay){
+    const t=data.pay,c=n=>t.head.findIndex(h=>norm(h)===n);
+    const idx={date:c('date'),status:c('status'),amount:c('amount'),net:c('net amount'),fees:c('fees amount'),refund:c('refunded amount'),cur:c('amount currency')};
+    const missing=['date','amount','net','fees'].filter(k=>idx[k]<0);
+    if(missing.length)warn.push('Payments file is missing columns: '+missing.join(', '));
+    const curs=new Set();let skipped=0,left=0;
+    for(const r of t.rows){
+      if(SKIP.test(r[idx.status]??'')){left++;continue}
+      const d=day(r[idx.date]);if(!d){skipped++;continue}
+      const o=get(d);o.pay??={amount:0,net:0,fees:0,refund:0,count:0};
+      for(const k of ['amount','net','fees','refund'])o.pay[k]+=cents(r[idx[k]]);
+      o.pay.count++;
+      if(r[idx.cur])curs.add(r[idx.cur]);
+    }
+    if(skipped)warn.push(`${skipped} payment row(s) without a readable date were skipped.`);
+    if(left)warn.push(`${left} failed, cancelled or pending payment(s) were left out.`);
+    if(curs.size>1)warn.push('More than one currency found: '+[...curs].join(', ')+'. Totals mix them.');
+  }
+  return {days,warn};
+}
+function render(){
+  const {days,warn}=compute();
+  const lastLs=$('lastLs').value,lastCash=$('lastCash').value;
+  let pending=0;
+  const rows=Object.keys(days).sort().map(d=>{
+    const {reg,pay}=days[d];
+    const ls=reg?reg.LightSpeed[0]:null,cash=reg?reg.Cash[0]:null;
+    const lsDue=!lastLs||d>lastLs,cashDue=!lastCash||d>lastCash;
+    if(!lsDue&&!cashDue)return '';
+    if(lsDue)pending+=ls??pay?.amount??0;
+    if(cashDue)pending+=cash??0;
+    let check;
+    if(!reg)check='<span class="bad">No register data</span>';
+    else if(!pay)check=ls?'<span class="bad">No payments data</span>':'<span class="ok">Cash only</span>';
+    else{const diff=pay.net+pay.fees-ls;check=Math.abs(diff)<=1?'<span class="ok">Match</span>':`<span class="bad">Off by ${money(diff)}</span>`}
+    const mis=reg?PAIRS.filter(p=>reg[p[0]][0]!==reg[p[0]][1]).map(p=>`${p[0]}: ${money(reg[p[0]][0])} / ${money(reg[p[0]][1])}`):[];
+    const done='<span class="mute">Recorded</span>';
+    const btn=(text,label)=>`<button class="copy" data-copy="${esc(text)}">${label}</button>`;
+    const n=v=>v==null?'–':money(v);
+    return `<tr><td><b>${nice(d)}</b></td><td>${n(ls)}</td><td>${n(pay?.amount)}</td><td>${n(pay?.fees)}</td><td>${n(pay?.refund)}</td>
+      <td>${!lsDue?done:`<b>${n(pay?.net)}</b> ${pay?btn((pay.net/100).toFixed(2),'Copy'):''}`}</td><td>${check}</td>
+      <td>${!cashDue?done:`<b>${n(cash)}</b> ${cash?btn((cash/100).toFixed(2),'Copy'):''}`}</td>
+      <td>${mis.length?`<span class="bad">${esc(mis.join(' · '))}</span>`:reg?'<span class="ok">Same</span>':'–'}</td>
+      <td>${lsDue?btn('Lightspeed payments '+nice(d),'Lightspeed'):''} ${cashDue?btn('CR '+nice(d),'Cash'):''}</td></tr>`;
+  }).filter(Boolean);
+  if(data.reg||data.pay)$('dailyTable').innerHTML=rows.length?`<table><thead><tr><th>Date</th><th>Register LightSpeed</th><th>Payments amount</th><th>Fees</th><th>Refunded</th><th>Net to enter</th><th>Check</th><th>Cash to enter</th><th>Column pairs</th><th>Copy memo</th></tr></thead><tbody>${rows.join('')}</tbody></table>`:'<p class="mute">No pending dates found. Check the last recorded dates and the files.</p>';
+  totals();
+  newRecords();
+  $('warn').textContent=warn.join(' ');
+  $('pending').textContent='$'+money(pending);
+  const b=$('balance').value.trim();
+  $('balShow').textContent=b?'$'+money(cents(b)):'–';
+  const diff=cents(b)-pending;
+  $('balMsg').innerHTML=!b||!(data.reg||data.pay)?'':Math.abs(diff)<=1?'<span class="ok">Matches pending dates</span>':`<span class="bad">Differs by ${money(diff)}. Check the last dates and fees.</span>`;
+}
+function totals(){
+  const t=data.pay,last=$('lastLs').value;
+  let msg='Upload the Payments file.',net=null,fees=null;
+  if(t){
+    const c=n=>t.head.findIndex(h=>norm(h)===n);
+    const [d,st,n,f]=['date','status','net amount','fees amount'].map(c);
+    if(d<0||n<0||f<0)msg='The Payments file needs Date, Net Amount and Fees Amount columns.';
+    else{
+      const rows=t.rows.filter(r=>{const x=day(r[d]);return x&&(!last||x>last)&&!SKIP.test(r[st]??'')});
+      net=rows.reduce((a,r)=>a+cents(r[n]),0);
+      fees=rows.reduce((a,r)=>a+cents(r[f]),0);
+      msg=`${rows.length} payment(s) ${last?'after '+nice(last):'in the whole file'}. Failed, cancelled and pending ones are not counted.`;
+    }
+  }
+  $('sumNote').textContent=msg;
+  const reg=data.reg;let ls=null;
+  if(reg){
+    const d=cols(reg,'closed')[0],c=cols(reg,'lightspeed')[0];
+    if(c!==undefined)ls=reg.rows.filter(r=>{const x=day(r[d]);return x&&(!last||x>last)}).reduce((a,r)=>a+cents(r[c]),0);
+  }
+  $('sumLs').textContent=ls===null?'–':'$'+money(ls);
+  $('sumNet').textContent=net===null?'–':'$'+money(net);
+  $('sumFees').textContent=fees===null?'–':'$'+money(fees);
+}
+function newRecords(){
+  const last=$('lastLs').value;
+  $('newTitle').textContent=last?'Records after '+nice(last):'Records after the last Lightspeed date';
+  for(const [key,column,box,count,file] of [['pay','date','payNew','payCount','Payments'],['reg','closed','regNew','regCount','Vendor Register Closure']]){
+    const t=data[key];
+    let msg='',found=[];
+    if(!t)msg=`Upload the ${file} file.`;
+    else if(!last)msg='Enter the last date recorded for Lightspeed.';
+    else{
+      const c=cols(t,column)[0];
+      found=t.rows.map(r=>[day(r[c]),r]).filter(x=>x[0]&&x[0]>last).sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]);
+      if(!found.length)msg='No records after this date.';
+    }
+    $(count).textContent=found.length?`(${found.length})`:'';
+    $(box).innerHTML=msg?`<p class="mute">${msg}</p>`:raw({head:t.head,top:t.top,rows:found});
+  }
+}
+// header rows exactly as in the file, including a two-row grouped heading
+function headings(t){
+  const [a,b]=t.top,text=v=>esc(String(v??'').trim()),n=t.head.length;
+  if(!b)return '<tr>'+Array.from({length:n},(_,i)=>`<th>${text(a[i])}</th>`).join('')+'</tr>';
+  let one='',two='';
+  for(let i=0;i<n;){
+    if(!text(b[i])){one+=`<th rowspan="2">${text(a[i])}</th>`;i++;continue}
+    let j=i+1;
+    while(j<n&&!text(a[j])&&text(b[j]))j++;
+    one+=`<th colspan="${j-i}" style="text-align:center">${text(a[i])}</th>`;
+    for(;i<j;i++)two+=`<th>${text(b[i])}</th>`;
+  }
+  return `<tr>${one}</tr><tr>${two}</tr>`;
+}
+// Cash and LightSpeed pairs: green when both values are equal, red when not
+function colours(t,r){
+  const out={};
+  for(const key of ['cash','lightspeed']){
+    const [x,y]=cols(t,key);
+    if(y!==undefined)out[x]=out[y]=cents(r[x])===cents(r[y])?'same':'diff';
+  }
+  return out;
+}
+function shown(v,h){
+  if(typeof v==='number'&&/^(date|opened|closed)/.test(norm(h))&&day(v)){
+    const mins=Math.round((v%1)*1440);
+    return day(v)+(mins?` ${String(Math.floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`:'');
+  }
+  return v;
+}
+// bold totals row under every money column
+function totalsRow(t){
+  const st=t.head.findIndex(h=>norm(h)==='status'),isPay=t.head.some(h=>norm(h)==='net amount');
+  const rows=isPay&&st>=0?t.rows.filter(r=>!SKIP.test(r[st]??'')):t.rows;
+  const want=isPay?/amount|surcharge/:/^(gift card|store credit|cash|lightspeed|shopify|total)/;
+  const sums={};
+  t.head.forEach((h,i)=>{const n=norm(h);if(want.test(n)&&!n.includes('currency'))sums[i]=rows.reduce((a,r)=>a+cents(r[i]),0)});
+  const paint=colours(t,Object.fromEntries(Object.entries(sums).map(([i,c])=>[i,c/100])));
+  const label=rows.length<t.rows.length?'Total (without failed/pending)':'Total';
+  return `<tfoot><tr>${t.head.map((h,i)=>`<td class="${paint[i]||''}">${i in sums?money(sums[i]):i===0?label:''}</td>`).join('')}</tr></tfoot>`;
+}
+function raw(t){
+  return `<table><thead>${headings(t)}</thead><tbody>${t.rows.slice(0,1000).map(r=>{
+    const paint=colours(t,r);
+    return `<tr>${t.head.map((h,i)=>`<td class="${paint[i]||''}">${esc(shown(r[i]??'',h))}</td>`).join('')}</tr>`;
+  }).join('')}</tbody>${totalsRow(t)}</table>${t.rows.length>1000?'<p class="mute">Showing first 1,000 rows. Totals use every row.</p>':''}`;
+}
+async function load(input,key,msg,must,table){
+  const f=input.files[0];if(!f)return;
+  try{
+    const rows=/\.csv$/i.test(f.name)?readCsv(await f.text()):await readXlsx(await f.arrayBuffer());
+    data[key]=toTable(rows,must);
+    $(msg).innerHTML=`<span class="ok">${esc(f.name)}: ${data[key].rows.length} rows loaded</span>`;
+    $(table).innerHTML=raw(data[key]);
+  }catch(e){
+    data[key]=null;
+    $(msg).innerHTML=`<span class="bad">${esc(e.message)}</span>`;
+    $(table).innerHTML='<p class="mute">No file yet.</p>';
+  }
+  render();
+}
+$('fReg').onchange=e=>load(e.target,'reg','mReg',['register','closed','total'],'regTable');
+$('fPay').onchange=e=>load(e.target,'pay','mPay',['date','status','amount'],'payTable');
+
+for(const id of ['balance','lastLs','lastCash']){
+  const saved=store.get(id);if(saved!==null)$(id).value=saved;
+  $(id).addEventListener('input',()=>{store.set(id,$(id).value);render()});
+}
+render();
+document.addEventListener('click',e=>{
+  const tab=e.target.dataset.tab,copy=e.target.dataset.copy;
+  if(tab){
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+    document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===tab));
+  }
+  if(copy!==undefined){
+    navigator.clipboard?.writeText(copy).then(()=>{const t=e.target.textContent;e.target.textContent='Copied';setTimeout(()=>e.target.textContent=t,900)},()=>prompt('Copy this:',copy));
+  }
+});
+</script>
+</body>
+</html>
